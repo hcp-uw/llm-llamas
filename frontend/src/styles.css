@@ -1,0 +1,13 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #16243a;
+  background: #f2f5fa;
+}
+
+body { margin: 0; }
+main { max-width: 64rem; margin: auto; padding: 2rem 1.25rem; }
+header { margin-bottom: 2rem; }
+h1, h2 { margin: 0 0 0.5rem; }
+header p { margin: 0; color: #415775; }
+section { background: white; padding: 1.25rem; border: 1px solid #d2dbe8; border-radius: 0.75rem; }
+.graph { height: 26rem; border: 1px solid #d2dbe8; border-radius: 0.5rem; overflow: hidden; }
