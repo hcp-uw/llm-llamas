@@ -5,8 +5,35 @@ export interface DemoGraph {
   interactions: { source: string; target: string; event_count: number }[]
 }
 
+interface AgentEvent {
+  event_id: string
+  session_id: string
+  timestamp: string
+  source_agent_id: string
+  target_agent_id: string
+  kind: 'message' | 'handoff'
+}
+
+export interface ThreatTrace {
+  flagged_event_id: string
+  exposures: AgentEvent[]
+}
+
 export async function getDemoGraph(signal: AbortSignal): Promise<DemoGraph> {
   const response = await fetch(`${apiUrl}/demo/graph`, { signal })
   if (!response.ok) throw new Error('Could not load sample graph')
+  return response.json()
+}
+
+export async function runDemoTrace(): Promise<ThreatTrace> {
+  const demo = await fetch(`${apiUrl}/demo/events`)
+  if (!demo.ok) throw new Error('Could not load sample events')
+
+  const response = await fetch(`${apiUrl}/security/threat-trace`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: await demo.text(),
+  })
+  if (!response.ok) throw new Error('Could not run the threat trace')
   return response.json()
 }
