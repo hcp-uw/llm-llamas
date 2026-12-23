@@ -4,6 +4,7 @@ from fastapi import APIRouter
 from pydantic import BaseModel
 
 from app.models.events import AgentEvent
+from app.models.threat_trace import ThreatTraceRequest
 from app.services.security.graph_analysis import build_interaction_graph
 
 router = APIRouter()
@@ -20,20 +21,35 @@ class DemoGraph(BaseModel):
     interactions: list[Interaction]
 
 
-@router.get("/demo/graph")
-def demo_graph() -> DemoGraph:
-    events = [
+def _sample_events() -> list[AgentEvent]:
+    interactions = (
+        ("Planner", "Researcher"),
+        ("Planner", "Researcher"),
+        ("Planner", "Reviewer"),
+        ("Researcher", "Reviewer"),
+    )
+    return [
         AgentEvent(
             event_id=f"demo-{index}",
             session_id="demo",
             timestamp=datetime(2026, 1, 1, 12, index, tzinfo=UTC),
-            source_agent_id="Planner",
+            source_agent_id=sender,
             target_agent_id=recipient,
             kind="message",
         )
-        for index, recipient in enumerate(("Researcher", "Researcher", "Reviewer"))
+        for index, (sender, recipient) in enumerate(interactions)
     ]
-    graph = build_interaction_graph(events)
+
+
+@router.get("/demo/events")
+def demo_events() -> ThreatTraceRequest:
+    events = _sample_events()
+    return ThreatTraceRequest(flagged_event_id=events[0].event_id, events=events)
+
+
+@router.get("/demo/graph")
+def demo_graph() -> DemoGraph:
+    graph = build_interaction_graph(_sample_events())
     return DemoGraph(
         agents=list(graph.nodes),
         interactions=[
