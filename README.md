@@ -2,7 +2,7 @@
 
 We're building a dashboard for monitoring AI agents as they work together. This is our Husky Coding Project.
 
-Right now, the backend takes three sample messages and turns them into a graph with NetworkX. The dashboard fetches it from `/demo/graph` and draws it with React Flow. Two messages from Planner to Researcher show up as one arrow labeled **2 interactions**.
+The backend turns sample messages into a graph with NetworkX. The dashboard fetches it from `/demo/graph` and draws it with React Flow. Two messages from Planner to Researcher show up as one arrow labeled **2 interactions**. Select **Run sample trace** to highlight the flagged interaction and see which later interaction could have exposed Reviewer.
 
 ## Run it locally
 

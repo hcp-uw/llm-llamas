@@ -11,3 +11,17 @@ h1, h2 { margin: 0 0 0.5rem; }
 header p { margin: 0; color: #415775; }
 section { background: white; padding: 1.25rem; border: 1px solid #d2dbe8; border-radius: 0.75rem; }
 .graph { height: 26rem; border: 1px solid #d2dbe8; border-radius: 0.5rem; overflow: hidden; }
+.trace-button {
+  font: inherit;
+  font-weight: 600;
+  color: white;
+  background: #294e76;
+  border: 0;
+  border-radius: 0.4rem;
+  padding: 0.5rem 0.75rem;
+  margin: 0.5rem 0 0.75rem;
+  cursor: pointer;
+}
+.trace-button:disabled { opacity: 0.65; cursor: wait; }
+.trace-events { margin-bottom: 0; }
+.trace-events li { margin-top: 0.35rem; }
