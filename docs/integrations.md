@@ -6,7 +6,7 @@ The starter runs with local mock data. The interfaces below describe the propose
 | --- | --- |
 | Inspect AI adapter | Read a saved evaluation log and emit validated `AgentEvent` records. Map evaluation sessions, interaction endpoints, event kinds, and timezone-aware timestamps. Start with sanitized fixtures. |
 | NetworkX | Use `build_interaction_graph` to count events per sender and recipient. Use `trace_potential_exposure` with a flagged event ID to trace possible downstream exposure in one session. |
-| Custom rules | Evaluate normalized event and policy context, then emit findings with a rule ID and references to supporting events. |
+| Custom rules | Evaluate normalized events and policy context, then emit `SecurityFinding` records that reference the flagged event IDs. |
 | Prompt Guard 2 | Accept message text and return classifier labels and scores. Keep model installation and loading opt-in. The event schema currently stores interaction metadata. |
 | Supabase PostgreSQL | Persist sessions, normalized events, and findings. Reserve `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` for server-side configuration. |
 | Supabase Realtime | Subscribe the dashboard to authorized session updates after defining database access policies. |
@@ -50,3 +50,20 @@ For example, submit these events with `flagged_event_id` set to `evt-1`.
 ```
 
 The trace reports Researcher's possible exposure through `evt-1` and Reviewer's through `evt-2`.
+
+## Connect detector findings
+
+Send `events` and `findings` arrays to `POST /security/trace-findings` after a rule, model, or reviewer flags interactions. Each finding references one event in the same session. A finding for the sample above looks like this.
+
+```json
+{
+  "finding_id": "finding-1",
+  "event_id": "evt-1",
+  "detector": "policy-check",
+  "summary": "Interaction flagged for review."
+}
+```
+
+The response includes the `session_id`, the submitted `findings`, and one entry in `traces` per distinct flagged event. Match a finding's `event_id` to the trace's `flagged_event_id`. Two detectors can flag the same event and share its trace. Send an empty `findings` array for a session with no findings.
+
+The endpoint rejects duplicate event or finding IDs, events from multiple sessions, and findings that refer to missing events. Each trace reports possible exposure through later interactions within the session.
