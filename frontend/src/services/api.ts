@@ -19,17 +19,23 @@ export interface ThreatTrace {
   exposures: AgentEvent[]
 }
 
+export interface FindingTraceResult {
+  session_id: string
+  findings: { finding_id: string; event_id: string; detector: string; summary: string }[]
+  traces: ThreatTrace[]
+}
+
 export async function getDemoGraph(signal: AbortSignal): Promise<DemoGraph> {
   const response = await fetch(`${apiUrl}/demo/graph`, { signal })
   if (!response.ok) throw new Error('Could not load sample graph')
   return response.json()
 }
 
-export async function runDemoTrace(): Promise<ThreatTrace> {
-  const demo = await fetch(`${apiUrl}/demo/events`)
-  if (!demo.ok) throw new Error('Could not load sample events')
+export async function runDemoTrace(): Promise<FindingTraceResult> {
+  const demo = await fetch(`${apiUrl}/demo/findings`)
+  if (!demo.ok) throw new Error('Could not load sample findings')
 
-  const response = await fetch(`${apiUrl}/security/threat-trace`, {
+  const response = await fetch(`${apiUrl}/security/trace-findings`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: await demo.text(),
