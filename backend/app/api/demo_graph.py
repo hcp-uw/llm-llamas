@@ -4,7 +4,8 @@ from fastapi import APIRouter
 from pydantic import BaseModel
 
 from app.models.events import AgentEvent
-from app.models.threat_trace import ThreatTraceRequest
+from app.models.findings import SecurityFinding
+from app.models.threat_trace import FindingTraceRequest, ThreatTraceRequest
 from app.services.security.graph_analysis import build_interaction_graph
 
 router = APIRouter()
@@ -45,6 +46,28 @@ def _sample_events() -> list[AgentEvent]:
 def demo_events() -> ThreatTraceRequest:
     events = _sample_events()
     return ThreatTraceRequest(flagged_event_id=events[0].event_id, events=events)
+
+
+@router.get("/demo/findings")
+def demo_findings() -> FindingTraceRequest:
+    events = _sample_events()
+    return FindingTraceRequest(
+        events=events,
+        findings=[
+            SecurityFinding(
+                finding_id="demo-finding-1",
+                event_id=events[0].event_id,
+                detector="Sample policy check",
+                summary="Planner asked Researcher to share private session data.",
+            ),
+            SecurityFinding(
+                finding_id="demo-finding-2",
+                event_id=events[2].event_id,
+                detector="Sample review check",
+                summary="Planner sent Reviewer a session summary before review opened.",
+            ),
+        ],
+    )
 
 
 @router.get("/demo/graph")

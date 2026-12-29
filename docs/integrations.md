@@ -17,7 +17,7 @@ The next adapter task should settle the event ID strategy and agree on which log
 
 ## Trace possible exposure
 
-The dashboard's **Run sample trace** button loads a ready-to-submit request from `GET /demo/events` and sends it to `POST /security/threat-trace`. The graph highlights the returned evidence and lists the event IDs below it.
+The dashboard's **Run sample trace** button sends sample events and findings from `GET /demo/findings` to `POST /security/trace-findings`. Select a flagged interaction to see its reasons, graph highlights, and supporting event IDs.
 
 Use `POST /security/threat-trace` in the [local API docs](http://127.0.0.1:8000/docs). The body takes `flagged_event_id` from a reviewer or detector and an `events` array of `AgentEvent` records from one session, including the flagged event. IDs must be unique. Events may arrive out of order.
 
